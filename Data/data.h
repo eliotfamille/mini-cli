@@ -12,10 +12,12 @@ typedef struct text{
 }text;
 
 typedef struct folder{
-    struct folder *hote_folder;
-    char *name_folder;
-    struct folder *content_folder;
-    text *content_text_in;
+    char *name;
+    struct folder *parent;
+    struct folder **subFolders;
+    int nb_subFoders;
+    text **files;
+    int nbFiles;
 }folder;
 
 #endif

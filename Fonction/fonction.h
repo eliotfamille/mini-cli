@@ -2,7 +2,6 @@
 #define FONCTION_H
 
 #include "data.h"
-#include "interaction.h"
 
 extern folder *root;        // the folder root
 extern int i_pwd;           // index to brows in the system
@@ -12,8 +11,8 @@ extern char **pwd;          // the actual directory
 extern char **pwd_find;     // a temporary directory of an folder or file
 
 // verification
-bool find_folder(folder *hote, char to_find[]);
-bool find_text(folder *hote, char name[]);
+folder *find_folder(folder *hote, char *to_find);
+text *find_text(folder *hote, char *name);
 
 // show
 void list(folder *hote);

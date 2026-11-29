@@ -6,8 +6,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(mini-cli
     main.c
-    linked.c
-    linked.h
     Get/interaction.c
     Get/interaction.h
     Fonction/fonction.c
