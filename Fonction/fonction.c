@@ -1,5 +1,7 @@
 #include "fonction.h"
 #include "data.h"
+#include "interaction.h"
+#include <stdlib.h>
 
 folder *root=NULL;
 int i_pwd=0;
@@ -21,7 +23,7 @@ text *find_text(folder* hote, char *name)
 {
     if(hote->nbFiles>0){
         for(int i=0; i<hote->nbFiles; i++){
-            if(&hote->files[i]->name_text == &name)
+            if(strcmp(hote->files[i]->name_text, name) == 0)
                 return hote->files[i];
         }
     }
@@ -98,20 +100,24 @@ void search(folder *hote, char *name)
 }
 
 // creat_text
-void touch(folder* hote, text *file)
+void touch(folder* hote, char *name)
 {
-    if(find_text(hote,file->name_text)==NULL){
+    if(find_text(hote,name)!=NULL){
         puts("Alraidy exist");
         return;
     }
-    hote->nbFiles++;
-    hote->files=realloc(hote->files,hote->nbFiles*sizeof(text));
-    if(hote->files==NULL){
-        puts("Failde redemetion");
-        hote->nbFiles--;
-        return;
+
+    text *temp = complete_txt(name);
+    if (temp!=NULL){
+        hote->nbFiles++;
+        hote->files=realloc(hote->files,hote->nbFiles*sizeof(text*));
+        if(hote->files==NULL){
+            puts("Failde redemetion");
+            hote->nbFiles--;
+            return;
+        }
+        hote->files[hote->nbFiles-1]=temp;
     }
-    hote->files[hote->nbFiles -1]=file;
 }
 // creat_directory
 void mkdir(folder *hote, char *name)
@@ -121,17 +127,11 @@ void mkdir(folder *hote, char *name)
         return;
     }
 
-    folder *fold = malloc(sizeof(folder));
+    folder *fold = complete_folder(hote, name);
     if (fold == NULL) {
         puts("Allocation failed");
         return;
     }
-    fold->name = strdup(name);
-    fold->parent = hote;
-    fold->subFolders = NULL;
-    fold->nb_subFoders = 0;
-    fold->files = NULL;
-    fold->nbFiles = 0;
 
     folder **tmp = realloc(hote->subFolders,
                            (hote->nb_subFoders + 1) * sizeof(folder *));

@@ -2,7 +2,7 @@
 #define INTERACTION_H
 #include "data.h"
 // completion
-text *complete_txt();
-folder *complete_folder();
+text *complete_txt(char *name);
+folder *complete_folder(folder *hote, char *name);
 
 #endif

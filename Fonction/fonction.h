@@ -2,6 +2,7 @@
 #define FONCTION_H
 
 #include "data.h"
+#include "interaction.h"
 
 extern folder *root;        // the folder root
 extern int i_pwd;           // index to brows in the system
@@ -20,7 +21,7 @@ void list(folder *hote);
 // command
 void cd(folder *hote, char *name);
 void search(folder *hote,char *name);
-void touch(folder *hote,text *file);
+void touch(folder *hote,char *name);
 void mkdir(folder *hote,char *name);
 
 #endif
