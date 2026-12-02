@@ -13,6 +13,7 @@ int main(int argc, char *argv[])
     char *input = malloc(256);
     if(input==NULL){
         puts("faild allocation I");
+        return 1;
     }
 
     do{
@@ -25,16 +26,23 @@ int main(int argc, char *argv[])
             input[strcspn(input, "\n")] = '\0';
             char *cmd = strtok(input, " "); // to stock the cmd
 
-            if (strcmp(cmd, "ls")==0) {
+            if(cmd==NULL){
+                continue;
+            }
+            else if (strcmp(cmd, "ls")==0) {
                 list(hote);
             }
             else if(strcmp(cmd, "cd")==0){
                 char *arg = strtok(NULL, " ");
                 if (arg == NULL)
                     hote = root;
+                folder *dest = cd(hote, arg);
+                if (dest != NULL)
+                    hote = dest;
                 else{
-                    hote = cd(hote, arg);
+                    puts("folder not found.");
                 }
+                Free(dest);
             }
             else if (strcmp(cmd, "search")==0) {
                 char *arg = strtok(NULL, " ");
@@ -61,6 +69,8 @@ int main(int argc, char *argv[])
                 }
             }
             else if (strcmp(cmd, "exit")==0) {
+                puts("Clean memorie");
+                Free(root);
                 break;
             }
             else{
@@ -69,6 +79,7 @@ int main(int argc, char *argv[])
         }
         printf("files %d\t folders %d\n",hote->nbFiles,hote->nb_subFoders);
     }while(true);
+    Free(root);
     free(input);
     return 0;
 }

@@ -23,6 +23,14 @@ text *find_text(folder* hote, char *name){
     }
     return NULL;
 }
+// verifi if name is valide
+int valid(char *name){
+    if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0 || strchr(name, '/') != NULL) {
+        puts("Invalid name");
+        return 0;
+    }
+    return 1;
+}
 // show content_folder
 void list(folder* hote){
     if(hote->nb_subFoders>0){
@@ -38,13 +46,12 @@ void list(folder* hote){
 }
 // access to an folder
 folder *cd(folder* hote, char *name){
-    if(find_folder(hote,name)!=NULL){
+    if(strcmp(name, "..")==0)
+        return hote->parent != NULL ? hote->parent : hote;
+    if(find_folder(hote,name)!=NULL)
         return find_folder(hote, name);
-    }
-    else{
-        puts("Files not found");
+    else
         return NULL;
-    }
 }
 // search
 void search(folder *hote, char *name){
@@ -55,7 +62,6 @@ void search(folder *hote, char *name){
     for(int i=0; i<hote->nbFiles;i++){
         if(strcmp(hote->files[i]->name_text, name)==0){
             pwd(hote);
-            puts("files");
             printf("%s.txt\n",name);
         }
     }
@@ -65,6 +71,8 @@ void search(folder *hote, char *name){
 }
 // creat_text
 void touch(folder* hote, char *name){
+    if(!valid(name))
+        return;
     if(find_text(hote,name)!=NULL){
         puts("Alraidy exist");
         return;
@@ -84,6 +92,8 @@ void touch(folder* hote, char *name){
 }
 // creat_directory
 void mkdir(folder *hote, char *name){
+    if(!valid(name))
+        return;
     if (find_folder(hote, name) != NULL) {
         puts("Directory already exists");
         return;
@@ -113,4 +123,20 @@ void pwd(folder *hote){
         return;
     pwd(hote->parent);
     printf("%s/", hote->name);
+}
+// free memori
+void Free(folder *hote){
+    for(int i=0;i<hote->nb_subFoders; i++)
+        Free(hote->subFolders[i]);
+    free(hote->subFolders);
+    // files
+    for (int i=0; i<hote->nbFiles; i++) {
+        free(hote->files[i]->name_text);
+        free(hote->files[i]->content_text);
+        free(hote->files[i]);
+    }
+    free(hote->files);
+
+    free(hote->name);
+    free(hote);
 }
