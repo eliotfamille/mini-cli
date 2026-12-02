@@ -1,17 +1,12 @@
 #include "fonction.h"
 #include "data.h"
 #include "interaction.h"
+#include <stdio.h>
 #include <stdlib.h>
-
-folder *root=NULL;
-int i_pwd=0;
-int i_pwd_find=0;
-char **pwd=NULL;
-char **pwd_find=NULL;
+#include <string.h>
 
 // if a foldere is in the directory
-folder *find_folder(folder* hote, char *to_find)
-{
+folder *find_folder(folder* hote, char *to_find){
     for(int i=0; i<hote->nb_subFoders; i++){
         if (strcmp(hote->subFolders[i]->name, to_find) == 0)
             return hote->subFolders[i];
@@ -19,8 +14,7 @@ folder *find_folder(folder* hote, char *to_find)
     return NULL;
 }
 // if a file is in the directory
-text *find_text(folder* hote, char *name)
-{
+text *find_text(folder* hote, char *name){
     if(hote->nbFiles>0){
         for(int i=0; i<hote->nbFiles; i++){
             if(strcmp(hote->files[i]->name_text, name) == 0)
@@ -29,10 +23,8 @@ text *find_text(folder* hote, char *name)
     }
     return NULL;
 }
-
 // show content_folder
-void list(folder* hote)
-{
+void list(folder* hote){
     if(hote->nb_subFoders>0){
         for(int i=0; i<hote->nb_subFoders; i++){
             printf("[%s]\n",hote->subFolders[i]->name);
@@ -44,64 +36,35 @@ void list(folder* hote)
         }
     }
 }
-
-
 // access to an folder
-void cd(folder* hote, char *name)
-{
-    if(find_folder(hote,name)){
-        i_pwd++;
-        pwd=realloc(pwd,i_pwd*sizeof(char*));
-        int i=0;
-        while(&hote->subFolders[i]->name!=&name){i++;}
-        pwd[i_pwd]=name;
-        root=hote->subFolders[i];
+folder *cd(folder* hote, char *name){
+    if(find_folder(hote,name)!=NULL){
+        return find_folder(hote, name);
     }
     else{
         puts("Files not found");
-        return;
+        return NULL;
     }
 }
-
 // search
-void search(folder *hote, char *name)
-{
-    i_pwd_find++;
-    pwd_find=realloc(pwd_find,i_pwd_find*sizeof(char*));
-    pwd_find[sizeof(pwd_find)-1]=name;
-
-    if(hote==NULL){
-        i_pwd_find--;
-        pwd_find=realloc(pwd_find,i_pwd_find*sizeof(char*));
-        return;
+void search(folder *hote, char *name){
+    if(strcmp(hote->name, name)==0){
+        pwd(hote);
+        printf("\n");
     }
-    if(&hote->name==&name){
-        for(int i=0; i<sizeof(pwd_find);i++){
-            printf("%s/",pwd_find[i]);
+    for(int i=0; i<hote->nbFiles;i++){
+        if(strcmp(hote->files[i]->name_text, name)==0){
+            pwd(hote);
+            puts("files");
+            printf("%s.txt\n",name);
         }
-        free(pwd_find);
-        i_pwd_find=0;
-        return;
     }
-    if(find_folder(hote,name)){
-        for(int i=0; i<sizeof(pwd_find);i++){
-            printf("%s/",pwd_find[i]);
-        }
-        printf("%s.txt",name);
-        free(pwd_find);
-        i_pwd_find=0;
-        return;
+    for(int i=0; i<hote->nb_subFoders;i++){
+        search(hote->subFolders[i], name);
     }
-    for(int i=0;i<hote->nb_subFoders;i++){
-        search(hote->subFolders[i],name);
-    }
-    free(pwd_find);
-    i_pwd_find=0;
 }
-
 // creat_text
-void touch(folder* hote, char *name)
-{
+void touch(folder* hote, char *name){
     if(find_text(hote,name)!=NULL){
         puts("Alraidy exist");
         return;
@@ -120,8 +83,7 @@ void touch(folder* hote, char *name)
     }
 }
 // creat_directory
-void mkdir(folder *hote, char *name)
-{
+void mkdir(folder *hote, char *name){
     if (find_folder(hote, name) != NULL) {
         puts("Directory already exists");
         return;
@@ -144,4 +106,11 @@ void mkdir(folder *hote, char *name)
     hote->subFolders = tmp;
     hote->subFolders[hote->nb_subFoders] = fold;
     hote->nb_subFoders++;
+}
+// pwd
+void pwd(folder *hote){
+    if (hote == NULL)
+        return;
+    pwd(hote->parent);
+    printf("%s/", hote->name);
 }
