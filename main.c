@@ -36,13 +36,14 @@ int main(int argc, char *argv[])
                 char *arg = strtok(NULL, " ");
                 if (arg == NULL)
                     hote = root;
-                folder *dest = cd(hote, arg);
-                if (dest != NULL)
-                    hote = dest;
                 else{
-                    puts("folder not found.");
+                    folder *dest = cd(hote, arg);
+                    if (dest != NULL)
+                        hote = dest;
+                    else{
+                        puts("folder not found.");
+                    }
                 }
-                Free(dest);
             }
             else if (strcmp(cmd, "search")==0) {
                 char *arg = strtok(NULL, " ");
@@ -69,8 +70,6 @@ int main(int argc, char *argv[])
                 }
             }
             else if (strcmp(cmd, "exit")==0) {
-                puts("Clean memorie");
-                Free(root);
                 break;
             }
             else{
@@ -79,6 +78,7 @@ int main(int argc, char *argv[])
         }
         printf("files %d\t folders %d\n",hote->nbFiles,hote->nb_subFoders);
     }while(true);
+    puts("Clean memorie");
     Free(root);
     free(input);
     return 0;
